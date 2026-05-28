@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 1920
     height: 997
   m_ShowMode: 4
-  m_Title: Game
+  m_Title: Hierarchy
   m_RootView: {fileID: 4}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -74,7 +74,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 56}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 107
+  controlID: 76
   draggingID: 0
 --- !u!114 &4
 MonoBehaviour:
@@ -730,11 +730,12 @@ MonoBehaviour:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs:
-      - m_Data: -3424
+      - m_Data: 75092
       m_LastClickedID:
-        m_Data: -3424
+        m_Data: 75092
       m_ExpandedIDs:
-      - m_Data: -1314
+      - m_Data: -59224
+      - m_Data: -57116
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1383,9 +1384,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 0, y: 0, z: 0}
+    m_Target: {x: 0.6364388, y: 1.0772141, z: 1.1277885}
     speed: 2
-    m_Value: {x: 0, y: 0, z: 0}
+    m_Value: {x: 0.6364388, y: 1.0772141, z: 1.1277885}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1707,7 +1708,7 @@ MonoBehaviour:
     m_CachedPref: 151
     m_ControlHash: 1412526313
     m_PrefName: Preview_InspectorPreview
-  m_LastInspectedObjectInstanceID: -3424
+  m_LastInspectedObjectInstanceID: -1
   m_LastVerticalScrollValue: 0
   m_GlobalObjectId: 
   m_InspectorMode: 0
@@ -1762,7 +1763,8 @@ MonoBehaviour:
     m_ShowAllHits: 0
     m_SkipHidden: 0
     m_SearchArea: 1
-    m_Folders: []
+    m_Folders:
+    - Assets/Scripts
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1784,8 +1786,8 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 48800
-    - m_Data: 48802
+    - m_Data: 73190
+    - m_Data: 74952
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1814,13 +1816,14 @@ MonoBehaviour:
   m_AssetTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_Data: -3424
+    - m_Data: 75092
     m_LastClickedID:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 48800
-    - m_Data: 48802
+    - m_Data: 68514
+    - m_Data: 73190
+    - m_Data: 74952
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: Bromove
@@ -1832,7 +1835,7 @@ MonoBehaviour:
         width: 0
         height: 0
       m_UserData:
-        m_Data: 49178
+        m_Data: 40974
       m_IsWaitingForDelay: 0
       m_IsRenaming: 0
       m_OriginalEventType: 0
@@ -1848,8 +1851,8 @@ MonoBehaviour:
       m_ResourceFile: 
   m_ListAreaState:
     m_SelectedInstanceIDs:
-    - m_Data: -3424
-    m_LastClickedInstanceID: -3424
+    - m_Data: 75092
+    m_LastClickedInstanceID: 75092
     m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs: []
     m_RenameOverlay:
