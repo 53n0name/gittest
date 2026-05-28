@@ -1,27 +1,30 @@
 using UnityEngine;
 
-public class CircleMoverController : MonoBehaviour
+public class SquareMoverController : MonoBehaviour
 {
     [Header("Целевой объект")]
     [SerializeField] private Transform targetTransform;   // Объект, который будем двигать
     [SerializeField] private Rigidbody2D targetRb;       // Rigidbody2D целевого объекта (опционально)
 
-    [Header("Параметры окружности")]
-    [SerializeField] private float radius = 5f;          // Радиус окружности
-    [SerializeField] private float speed = 2f;           // Линейная скорость движения по окружности (в единицах/сек)
+    [Header("Параметры квадрата")]
+    [SerializeField] private float sideLength = 5f;      // Длина стороны квадрата
+    [SerializeField] private float speed = 2f;           // Скорость движения
     [SerializeField] private bool clockwise = true;      // Направление: true - по часовой, false - против
 
     [Header("Настройки движения")]
-    [SerializeField] private bool usePhysics = true;     // Использовать MovePosition (true) или прямое изменение позиции (false)
+    [SerializeField] private float stoppingDistance = 0.05f;  // Допуск для смены угла
+    [SerializeField] private bool usePhysics = true;          // Использовать MovePosition (true) или прямое изменение позиции (false)
 
-    private float currentAngle;   // Текущий угол в радианах
+    private Vector2[] corners;       // Углы квадрата
+    private int targetCornerIndex;   // Индекс текущего целевого угла
+    private Vector2 targetPosition;  // Позиция текущего целевого угла
 
     private void Start()
     {
         // Проверяем, назначен ли целевой объект
         if (targetTransform == null)
         {
-            Debug.LogError("CircleMoverController: targetTransform не назначен!", this);
+            Debug.LogError("SquareMoverController: targetTransform не назначен!", this);
             enabled = false;
             return;
         }
@@ -32,66 +35,92 @@ public class CircleMoverController : MonoBehaviour
             targetRb = targetTransform.GetComponent<Rigidbody2D>();
             if (targetRb == null)
             {
-                Debug.LogWarning("CircleMoverController: У целевого объекта нет Rigidbody2D, переключаемся на перемещение через Transform.", this);
+                Debug.LogWarning("SquareMoverController: У целевого объекта нет Rigidbody2D, переключаемся на перемещение через Transform.", this);
                 usePhysics = false;
             }
         }
 
-        // Начальная позиция на окружности (угол = 0)
-        currentAngle = 0f;
-        UpdatePosition(currentAngle);
+        // Вычисляем половину длины стороны
+        float half = sideLength * 0.5f;
+
+        // Определяем углы квадрата с центром в (0,0)
+        Vector2 bl = new Vector2(-half, -half);
+        Vector2 br = new Vector2(half, -half);
+        Vector2 tr = new Vector2(half, half);
+        Vector2 tl = new Vector2(-half, half);
+
+        // Формируем массив углов в порядке обхода
+        if (clockwise)
+        {
+            corners = new Vector2[] { bl, br, tr, tl };
+        }
+        else
+        {
+            corners = new Vector2[] { bl, tl, tr, br };
+        }
+
+        // Начинаем движение к первому углу
+        targetCornerIndex = 0;
+        targetPosition = corners[targetCornerIndex];
     }
 
     private void FixedUpdate()
     {
         if (targetTransform == null) return;
 
-        // Вычисляем приращение угла за кадр (линейная скорость -> угловая)
-        float angularSpeed = speed / radius; // радиан в секунду
-        float deltaAngle = angularSpeed * (usePhysics ? Time.fixedDeltaTime : Time.deltaTime);
-        if (!clockwise) deltaAngle = -deltaAngle;
-
-        currentAngle += deltaAngle;
-
-        // Нормализация угла (опционально, чтобы не расти бесконечно)
-        if (currentAngle > Mathf.PI * 2f) currentAngle -= Mathf.PI * 2f;
-        if (currentAngle < 0f) currentAngle += Mathf.PI * 2f;
-
-        UpdatePosition(currentAngle);
-    }
-
-    private void UpdatePosition(float angleRad)
-    {
-        Vector2 newPosition = new Vector2(
-            Mathf.Cos(angleRad) * radius,
-            Mathf.Sin(angleRad) * radius
-        );
-
         if (usePhysics && targetRb != null)
         {
-            targetRb.MovePosition(newPosition);
+            MoveWithPhysics();
         }
         else
         {
-            targetTransform.position = newPosition;
+            MoveWithTransform();
         }
     }
 
-    // Визуализация окружности в редакторе
+    private void MoveWithPhysics()
+    {
+        Vector2 currentPos = targetRb.position;
+
+        if (Vector2.Distance(currentPos, targetPosition) <= stoppingDistance)
+        {
+            targetCornerIndex = (targetCornerIndex + 1) % corners.Length;
+            targetPosition = corners[targetCornerIndex];
+        }
+
+        Vector2 newPosition = Vector2.MoveTowards(currentPos, targetPosition, speed * Time.fixedDeltaTime);
+        targetRb.MovePosition(newPosition);
+    }
+
+    private void MoveWithTransform()
+    {
+        Vector2 currentPos = targetTransform.position;
+
+        if (Vector2.Distance(currentPos, targetPosition) <= stoppingDistance)
+        {
+            targetCornerIndex = (targetCornerIndex + 1) % corners.Length;
+            targetPosition = corners[targetCornerIndex];
+        }
+
+        targetTransform.position = Vector2.MoveTowards(currentPos, targetPosition, speed * Time.deltaTime);
+    }
+
+    // Визуализация квадрата в редакторе
     private void OnDrawGizmosSelected()
     {
         if (!Application.isPlaying)
         {
+            float half = sideLength * 0.5f;
+            Vector3 bl = new Vector3(-half, -half, 0);
+            Vector3 br = new Vector3(half, -half, 0);
+            Vector3 tr = new Vector3(half, half, 0);
+            Vector3 tl = new Vector3(-half, half, 0);
+
             Gizmos.color = Color.green;
-            const int segments = 50;
-            Vector3 prevPoint = new Vector3(Mathf.Cos(0) * radius, Mathf.Sin(0) * radius, 0);
-            for (int i = 1; i <= segments; i++)
-            {
-                float angle = (float)i / segments * Mathf.PI * 2f;
-                Vector3 newPoint = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0);
-                Gizmos.DrawLine(prevPoint, newPoint);
-                prevPoint = newPoint;
-            }
+            Gizmos.DrawLine(bl, br);
+            Gizmos.DrawLine(br, tr);
+            Gizmos.DrawLine(tr, tl);
+            Gizmos.DrawLine(tl, bl);
 
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(Vector3.zero, 0.1f);
